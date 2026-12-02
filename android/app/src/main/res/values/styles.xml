@@ -1,0 +1,18 @@
+<resources>
+    <style name="Theme.RehabFlow" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#004394</item>
+        <item name="android:windowBackground">#F5F7FA</item>
+    </style>
+    <style name="Theme.RehabFlow.Calendar" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#004394</item>
+    </style>
+    <style name="Theme.RehabFlow.CalendarContrast" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#FFD700</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#FFFFFF</item>
+    </style>
+</resources>

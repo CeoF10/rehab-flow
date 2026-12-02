@@ -70,5 +70,6 @@ Las citas y los datos de registro se guardan solo en `sessionStorage` y las pref
 - `docs/`: charter, mapa de navegación, análisis IHM y protocolo de evaluación.
 - `diagramas/`: caso de uso editable de la versión actual.
 - `presentacion/`: vista previa de la portada de la exposición.
+- `android/`: aplicación móvil nativa en Kotlin y Jetpack Compose (**IESS Rehabilitación — Hospital Básico Guaranda**) con inicio de sesión / registro local, modo «Explorar sin cuenta», cumplimiento W3C WCAG 2.2 (contraste AA/AAA, texto grande, controles de 64 dp, espaciado amplio de lectura, lectura por voz y subtítulos WebVTT) y pruebas automatizadas. Consulta [android/README.md](android/README.md) para compilarla en Android Studio.
 
 La dirección y el teléfono del centro proceden del [directorio de unidades médicas del IESS](https://www.iess.gob.ec/es/mapa-de-unidades-medicas). La fotografía de la fachada procede del [Plan Médico Funcional del Hospital de Guaranda](https://www.iess.gob.ec/documents/10162/3321619/PMF+HOSPITAL+GUARANDA.pdf), publicado por el IESS. Las fichas de profesionales y sus retratos son referenciales, no identifican a personal real.
