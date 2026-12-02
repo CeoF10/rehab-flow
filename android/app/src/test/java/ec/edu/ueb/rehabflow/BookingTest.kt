@@ -12,7 +12,7 @@ class BookingTest {
     private val clock = Clock.fixed(Instant.parse("2026-11-23T14:00:00Z"), Ecuador)
     private val p = Professional(1, "Profesional ficticio", "Fisioterapia", "", "", listOf(1, 2, 3, 4, 5), listOf("08:00", "09:00", "09:30", "10:00"))
     private val day = LocalDate.parse("2026-11-23")
-    private val a = Appointment("original", "Persona ficticia", 1, day.toString(), "09:30")
+    private val a = Appointment("original", "Rosa García", 1, day.toString(), "09:30")
 
     @Test fun pastAndCurrentSlotsAreExcluded() {
         assertEquals(listOf("09:30", "10:00"), Booking.slots(p, day, emptyList(), clock = clock))
@@ -30,28 +30,52 @@ class BookingTest {
     }
 
     @Test fun reschedulingRetainsCodeAndMayKeepOwnSlot() {
-        val updated = Booking.confirm("Persona ficticia", p, day.toString(), "09:30", listOf(a), a, clock)
+        val updated = Booking.confirm("Rosa García", p, day.toString(), "09:30", listOf(a), a, clock)
         assertEquals(a.id, updated.id)
         assertEquals(a.code, updated.code)
         assertTrue(updated.code.startsWith("IESS-"))
     }
 
     @Test(expected = IllegalArgumentException::class) fun duplicateCannotBeConfirmed() {
-        Booking.confirm("Persona ficticia", p, day.toString(), "09:30", listOf(a), clock = clock)
+        Booking.confirm("Rosa García", p, day.toString(), "09:30", listOf(a), clock = clock)
     }
 
     @Test(expected = IllegalArgumentException::class) fun cancelledAppointmentCannotBeRescheduled() {
-        Booking.confirm("Persona ficticia", p, day.toString(), "10:00", listOf(a), a.copy(cancelled = true), clock)
+        Booking.confirm("Rosa García", p, day.toString(), "10:00", listOf(a), a.copy(cancelled = true), clock)
     }
 
-    @Test fun validationExplainsInvalidInputs() {
+    @Test fun validatesEcuadorianCedulaAlgorithmAndProvinces() {
+        // Invalid lengths, repeated digits, invalid province, invalid 3rd digit, wrong check digit
         assertNotNull(Booking.idError("1234"))
-        assertNotNull(Booking.idError("１２３４５６７８９０"))
-        assertNull(Booking.idError("1234567890"))
+        assertNotNull(Booking.idError("０２０１４５８９３２"))
+        assertNotNull(Booking.idError("0000000000"))
+        assertNotNull(Booking.idError("2222222222"))
+        assertNotNull(Booking.idError("1234567890"))
+        assertNotNull(Booking.idError("9901458932")) // invalid province 99
+        assertNotNull(Booking.idError("0261458932")) // invalid 3rd digit 6
+        assertNotNull(Booking.idError("0201458939")) // wrong check digit
+
+        // Valid Ecuadorian cedulas (Module 10)
+        assertNull(Booking.idError("0201458932"))
+        assertEquals("Bolívar", Booking.cedulaProvince("0201458932"))
+        assertNull(Booking.idError("1710034065"))
+        assertEquals("Pichincha", Booking.cedulaProvince("1710034065"))
+        assertNull(Booking.idError("0926687856"))
+        assertEquals("Guayas", Booking.cedulaProvince("0926687856"))
+    }
+
+    @Test fun validatesFullNameAndEmailStrictly() {
         assertNotNull(Booking.nameError("  "))
+        assertNotNull(Booking.nameError("Ana")) // missing last name
+        assertNotNull(Booking.nameError("Ana 123")) // numbers not allowed
         assertNull(Booking.nameError("Ana Pérez"))
+        assertNull(Booking.nameError("José María Toaza"))
+
         assertNotNull(Booking.emailError("correo@"))
+        assertNotNull(Booking.emailError("ana..perez@correo.com"))
+        assertNotNull(Booking.emailError("ana@correo.c"))
         assertNull(Booking.emailError("ana@ejemplo.com"))
+        assertNull(Booking.emailError("paciente@ueb.edu.ec"))
     }
 
     @Test fun reminderStatusNeverClaimsAttendance() {

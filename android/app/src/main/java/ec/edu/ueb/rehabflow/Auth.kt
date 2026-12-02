@@ -23,15 +23,21 @@ object Auth {
 
     fun identifierError(identifier: String): String? {
         val clean = identifier.trim()
-        if (clean.isEmpty()) return "Escribe tu correo electrónico o tu cédula de 10 dígitos."
-        val isEmail = Booking.emailError(clean) == null
-        val isCedula = Booking.idError(clean) == null
-        return if (isEmail || isCedula) null
-        else "Escribe un correo válido (nombre@correo.com) o una cédula de 10 dígitos sin guiones."
+        if (clean.isEmpty()) return "Escribe tu correo electrónico o tu cédula ecuatoriana de 10 dígitos."
+        return if (clean.all { it.isDigit() }) {
+            Booking.idError(clean)
+        } else {
+            Booking.emailError(clean)
+        }
     }
 
-    fun passwordError(password: String): String? =
-        if (password.length < 6) "Usa al menos 6 caracteres para tu contraseña." else null
+    fun passwordError(password: String): String? = when {
+        password.length < 8 -> "La contraseña debe tener al menos 8 caracteres."
+        password.trim() != password -> "La contraseña no debe empezar ni terminar con espacios."
+        password.none { it.isLetter() } -> "Incluye al menos una letra en tu contraseña."
+        password.none { it.isDigit() } -> "Incluye al menos un número en tu contraseña."
+        else -> null
+    }
 
     fun confirmPasswordError(password: String, confirm: String): String? =
         if (confirm != password) "Las contraseñas no coinciden. Vuelve a escribirla." else null
@@ -71,7 +77,7 @@ object Auth {
 
         val salt = UUID.randomUUID().toString().take(16)
         val account = PatientAccount(
-            name = name.trim(),
+            name = name.trim().replace(Regex("\\s+"), " "),
             email = cleanEmail,
             cedulaHash = cedulaHash,
             passwordHash = hashPassword(password, salt),
@@ -89,7 +95,7 @@ object Auth {
         if (password.isEmpty()) return AuthResult(error = "Escribe tu contraseña para iniciar sesión.")
 
         val clean = identifier.trim()
-        val found = if (clean.matches(Regex("[0-9]{10}"))) {
+        val found = if (clean.all { it.isDigit() }) {
             val cedulaHash = hashCedula(clean)
             accounts.firstOrNull { it.cedulaHash == cedulaHash }
         } else {
@@ -101,7 +107,7 @@ object Auth {
         return if (candidate == found.passwordHash) {
             AuthResult(account = found)
         } else {
-            AuthResult(error = "La contraseña no es correcta. Puedes mostrarla para revisarla o usar «¿Olvidaste tu contraseña?». ")
+            AuthResult(error = "La contraseña no es correcta. Puedes mostrarla para revisarla o usar «¿Olvidaste tu contraseña?».")
         }
     }
 

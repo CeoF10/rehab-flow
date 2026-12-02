@@ -72,14 +72,97 @@ data class Appointment(
 }
 
 object Booking {
-    fun nameError(name: String): String? =
-        if (name.trim().length < 3) "Escribe tu nombre completo (mínimo 3 caracteres). Ejemplo: Rosa García." else null
+    private val ecuadorProvinces = mapOf(
+        1 to "Azuay",
+        2 to "Bolívar",
+        3 to "Cañar",
+        4 to "Carchi",
+        5 to "Cotopaxi",
+        6 to "Chimborazo",
+        7 to "El Oro",
+        8 to "Esmeraldas",
+        9 to "Guayas",
+        10 to "Imbabura",
+        11 to "Loja",
+        12 to "Los Ríos",
+        13 to "Manabí",
+        14 to "Morona Santiago",
+        15 to "Napo",
+        16 to "Pastaza",
+        17 to "Pichincha",
+        18 to "Tungurahua",
+        19 to "Zamora Chinchipe",
+        20 to "Galápagos",
+        21 to "Sucumbíos",
+        22 to "Orellana",
+        23 to "Santo Domingo de los Tsáchilas",
+        24 to "Santa Elena",
+        30 to "Exterior"
+    )
 
-    fun idError(id: String): String? =
-        if (!id.matches(Regex("[0-9]{10}"))) "Escribe los 10 dígitos de tu cédula, sin espacios ni guiones. Ejemplo: 0201458932." else null
+    private val nameRegex = Regex("^[\\p{L}]+([\\s'-][\\p{L}]+)*$")
+    private val emailRegex = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$")
 
-    fun emailError(email: String): String? =
-        if (!email.trim().matches(Regex("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))) "Escribe un correo válido. Ejemplo: nombre@correo.com." else null
+    fun nameError(name: String): String? {
+        val clean = name.trim().replace(Regex("\\s+"), " ")
+        if (clean.isEmpty()) return "Escribe tu nombre y apellido. Ejemplo: Rosa García."
+        if (!nameRegex.matches(clean)) return "El nombre solo debe contener letras y espacios, sin números ni símbolos."
+        val parts = clean.split(' ').filter { it.isNotEmpty() }
+        if (parts.size < 2 || parts.any { it.length < 2 }) {
+            return "Escribe tu nombre y al menos un apellido (mínimo 2 letras cada uno). Ejemplo: Rosa García."
+        }
+        return null
+    }
+
+    /**
+     * Valida una cédula ecuatoriana oficial (Registro Civil del Ecuador):
+     * 10 dígitos, código de provincia válido (01-24 o 30), tercer dígito 0-5 (persona natural)
+     * y dígito verificador por algoritmo Módulo 10.
+     */
+    fun idError(id: String): String? {
+        if (!id.matches(Regex("[0-9]{10}"))) {
+            return "Escribe los 10 dígitos de tu cédula ecuatoriana, sin espacios ni guiones."
+        }
+        if (id.all { it == id[0] }) {
+            return "Esa secuencia de dígitos repetidos no corresponde a una cédula válida."
+        }
+        val province = id.substring(0, 2).toInt()
+        if (province !in ecuadorProvinces) {
+            return "Los dos primeros dígitos ($province) no corresponden a una provincia válida del Ecuador (01 a 24, o 30)."
+        }
+        val thirdDigit = id[2].digitToInt()
+        if (thirdDigit !in 0..5) {
+            return "El tercer dígito de una cédula ecuatoriana debe estar entre 0 y 5."
+        }
+        val coefficients = intArrayOf(2, 1, 2, 1, 2, 1, 2, 1, 2)
+        var sum = 0
+        for (i in 0 until 9) {
+            var product = id[i].digitToInt() * coefficients[i]
+            if (product >= 10) product -= 9
+            sum += product
+        }
+        val expectedCheckDigit = (10 - (sum % 10)) % 10
+        val actualCheckDigit = id[9].digitToInt()
+        if (actualCheckDigit != expectedCheckDigit) {
+            return "El número de cédula no es válido en Ecuador (dígito verificador incorrecto). Revísalo e inténtalo nuevamente."
+        }
+        return null
+    }
+
+    fun cedulaProvince(id: String): String? {
+        if (idError(id) != null) return null
+        return ecuadorProvinces[id.substring(0, 2).toInt()]
+    }
+
+    fun emailError(email: String): String? {
+        val clean = email.trim()
+        if (clean.isEmpty()) return "Escribe tu correo electrónico. Ejemplo: nombre@correo.com."
+        val localPart = clean.substringBefore('@', "")
+        if (".." in clean || localPart.startsWith('.') || localPart.endsWith('.') || !emailRegex.matches(clean)) {
+            return "Escribe un correo electrónico válido (ejemplo: nombre@correo.com o usuario@ueb.edu.ec)."
+        }
+        return null
+    }
 
     fun slots(
         professional: Professional,
@@ -151,7 +234,7 @@ object Booking {
         }
         return Appointment(
             id = replacing?.id ?: UUID.randomUUID().toString(),
-            name = name.trim(),
+            name = name.trim().replace(Regex("\\s+"), " "),
             professionalId = professional.id,
             date = date,
             hour = hour,

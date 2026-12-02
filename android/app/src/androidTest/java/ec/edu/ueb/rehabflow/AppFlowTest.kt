@@ -93,9 +93,9 @@ class AppFlowTest {
     }
 
     @Test fun accessibilityWcagControlsPreserveDraftAndSurviveRotation() {
-        registerAndLogin(name = "Carlos Mendoza", cedula = "0201122334", email = "carlos@ejemplo.com")
+        registerAndLogin(name = "Carlos Mendoza", cedula = "0201122330", email = "carlos@ejemplo.com")
         click("Solicitar una cita")
-        ui.onNodeWithText("Cédula de 10 dígitos *").performTextInput("0201122334")
+        ui.onNodeWithText("Cédula de 10 dígitos *").performTextInput("0201122330")
         ui.onNodeWithContentDescription("Abrir accesibilidad").performClick()
         ui.onNodeWithContentDescription("Texto grande").performClick()
         ui.onNodeWithContentDescription("Alto contraste").performClick()
@@ -104,7 +104,7 @@ class AppFlowTest {
         ui.onNodeWithText("Listo").performClick()
         ui.activityRule.scenario.recreate()
         ui.onNodeWithText("Nombre completo *").assertTextContains("Carlos Mendoza")
-        ui.onNodeWithText("Cédula de 10 dígitos *").assertTextContains("0201122334")
+        ui.onNodeWithText("Cédula de 10 dígitos *").assertTextContains("0201122330")
         photo("04-accesibilidad")
         click("Continuar a profesional")
         ui.onNodeWithText("Paso 2 de 4 · Profesional").assertExists()
@@ -133,12 +133,12 @@ class AppFlowTest {
     }
 
     @Test fun logoutReLoginAndAccountDeletionWorkCleanly() {
-        registerAndLogin(name = "Ana Chimbo", cedula = "0205544332", email = "ana@ejemplo.com")
+        registerAndLogin(name = "Ana Chimbo", cedula = "0205544331", email = "ana@ejemplo.com")
         ui.onNodeWithText("Más").performClick()
         click("Cerrar sesión")
         ui.onNodeWithText("Cerrar sesión").performClick()
         ui.waitForIdle()
-        ui.onNodeWithText("Correo electrónico o cédula *").performScrollTo().performTextInput("0205544332")
+        ui.onNodeWithText("Correo electrónico o cédula *").performScrollTo().performTextInput("0205544331")
         ui.onNodeWithText("Contraseña *").performScrollTo().performTextInput("rehab2026")
         click("Ingresar a mi cuenta")
         ui.onNodeWithText("Hola, Ana").assertExists()

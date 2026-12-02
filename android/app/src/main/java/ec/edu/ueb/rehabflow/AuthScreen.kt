@@ -343,13 +343,22 @@ fun AuthScreen(
                             imeAction = ImeAction.Next
                         ),
                         keyboardActions = KeyboardActions(onNext = { regEmailFocus.requestFocus() }),
-                        isError = attempted && Booking.idError(regCedula) != null,
+                        isError = (attempted || regCedula.length == 10) && Booking.idError(regCedula) != null,
                         supportingText = {
                             val count = "${regCedula.length}/10 dígitos"
-                            Text(
-                                if (attempted && Booking.idError(regCedula) != null) Booking.idError(regCedula)!!
-                                else "Sin espacios ni guiones ($count). Se protege con cifrado local."
-                            )
+                            val idErr = Booking.idError(regCedula)
+                            val province = Booking.cedulaProvince(regCedula)
+                            when {
+                                province != null -> Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(Icons.Outlined.CheckCircle, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                    Text("Cédula ecuatoriana válida · $province")
+                                }
+                                (attempted || regCedula.length == 10) && idErr != null -> Text(idErr)
+                                else -> Text("Validación oficial de cédula ecuatoriana ($count).")
+                            }
                         },
                         modifier = Modifier.fillMaxWidth().focusRequester(regCedulaFocus)
                     )
@@ -395,15 +404,7 @@ fun AuthScreen(
                         keyboardActions = KeyboardActions(onNext = { regConfirmFocus.requestFocus() }),
                         isError = attempted && Auth.passwordError(regPassword) != null,
                         supportingText = {
-                            val ok = regPassword.length >= 6
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Icon(
-                                    if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                                    null,
-                                    Modifier.size(16.dp)
-                                )
-                                Text(if (ok) "Mínimo 6 caracteres cumplido." else "Usa al menos 6 caracteres.")
-                            }
+                            PasswordRequirements(regPassword)
                         },
                         modifier = Modifier.fillMaxWidth().focusRequester(regPassFocus)
                     )
@@ -463,7 +464,16 @@ fun AuthScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(onNext = { recPassFocus.requestFocus() }),
-                        isError = attempted && Booking.idError(recCedula) != null,
+                        isError = (attempted || recCedula.length == 10) && Booking.idError(recCedula) != null,
+                        supportingText = {
+                            val province = Booking.cedulaProvince(recCedula)
+                            val idErr = Booking.idError(recCedula)
+                            when {
+                                province != null -> Text("Cédula válida · $province")
+                                (attempted || recCedula.length == 10) && idErr != null -> Text(idErr)
+                                else -> Text("${recCedula.length}/10 dígitos.")
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth().focusRequester(recCedulaFocus)
                     )
                     OutlinedTextField(
@@ -483,7 +493,7 @@ fun AuthScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(onNext = { recConfirmFocus.requestFocus() }),
                         isError = attempted && Auth.passwordError(recPassword) != null,
-                        supportingText = { Text("Usa al menos 6 caracteres.") },
+                        supportingText = { PasswordRequirements(recPassword) },
                         modifier = Modifier.fillMaxWidth().focusRequester(recPassFocus)
                     )
                     OutlinedTextField(
@@ -510,6 +520,28 @@ fun AuthScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             OutlinedAction("Explorar sin cuenta", Icons.Outlined.Explore) { onExploreAsGuest() }
+        }
+    }
+}
+
+@Composable
+private fun PasswordRequirements(password: String) {
+    val rules = listOf(
+        (password.length >= 8) to "Mínimo 8 caracteres",
+        password.any { it.isLetter() } to "Al menos una letra",
+        password.any { it.isDigit() } to "Al menos un número"
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        rules.forEach { (met, text) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(
+                    if (met) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                    null,
+                    Modifier.size(15.dp),
+                    tint = if (met) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(text)
+            }
         }
     }
 }

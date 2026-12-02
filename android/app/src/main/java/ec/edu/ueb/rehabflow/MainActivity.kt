@@ -646,6 +646,7 @@ fun RehabApp(
                             professionals = store.professionals,
                             appointments = appointments,
                             savedProfileName = currentAccount?.name ?: store.text("name"),
+                            accountCedulaHash = currentAccount?.cedulaHash ?: "",
                             speak = speak,
                             stop = stop
                         ) { professional ->

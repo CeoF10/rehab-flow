@@ -36,6 +36,7 @@ fun BookingScreen(
     professionals: List<Professional>,
     appointments: List<Appointment>,
     savedProfileName: String,
+    accountCedulaHash: String = "",
     speak: (String) -> Unit,
     stop: () -> Unit,
     confirm: (Professional) -> String?
@@ -214,13 +215,30 @@ fun BookingScreen(
                     ),
                     keyboardActions = KeyboardActions(onDone = { validateStep0() }),
                     modifier = Modifier.fillMaxWidth().focusRequester(idFocus),
-                    isError = attempted && Booking.idError(draft.identity) != null,
+                    isError = (attempted || draft.identity.length == 10) && Booking.idError(draft.identity) != null,
                     supportingText = {
                         val count = "${draft.identity.length}/10 dígitos"
-                        Text(
-                            if (attempted) Booking.idError(draft.identity) ?: "Cédula válida ($count). No se almacena en el dispositivo."
-                            else "Ingresa los 10 dígitos sin guiones ($count). No se almacena al confirmar."
-                        )
+                        val idErr = Booking.idError(draft.identity)
+                        val province = Booking.cedulaProvince(draft.identity)
+                        val matchesAccount = accountCedulaHash.isNotEmpty() && province != null && Auth.hashCedula(draft.identity) == accountCedulaHash
+                        when {
+                            matchesAccount -> Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Outlined.CheckCircle, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                Text("Cédula verificada con tu cuenta · $province. No se almacena en la cita.")
+                            }
+                            province != null -> Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Outlined.CheckCircle, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                Text("Cédula ecuatoriana válida · $province. No se almacena al confirmar.")
+                            }
+                            (attempted || draft.identity.length == 10) && idErr != null -> Text(idErr)
+                            else -> Text("Validación oficial de cédula ecuatoriana ($count). No se almacena al confirmar.")
+                        }
                     }
                 )
                 Action("Continuar a profesional", { validateStep0() })
