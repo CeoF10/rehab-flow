@@ -214,6 +214,44 @@ object Booking {
         return days
     }
 
+    data class SymptomGuide(
+        val key: String,
+        val label: String,
+        val professionalId: Int,
+        val reason: String,
+        val suggestsExercises: Boolean = false
+    )
+
+    val symptomGuides: List<SymptomGuide> = listOf(
+        SymptomGuide(
+            key = "muscular",
+            label = "Dolor muscular o rigidez",
+            professionalId = 1,
+            reason = "Ideal para recuperar movilidad, aliviar sobrecargas musculares y seguir rehabilitación física.",
+            suggestsExercises = true
+        ),
+        SymptomGuide(
+            key = "articular",
+            label = "Golpes o articulaciones",
+            professionalId = 2,
+            reason = "Recomendado para golpes, fracturas, dolor en rodillas, hombros o lesiones óseas."
+        ),
+        SymptomGuide(
+            key = "diario",
+            label = "Tareas diarias o mano",
+            professionalId = 3,
+            reason = "Apoyo para recuperar autonomía al agarrar objetos, vestirse y realizar actividades cotidianas."
+        ),
+        SymptomGuide(
+            key = "neuro",
+            label = "Equilibrio o hormigueo",
+            professionalId = 4,
+            reason = "Indicado para valorar coordinación, sensibilidad, marcha o alteraciones neurológicas."
+        )
+    )
+
+    fun guideFor(key: String): SymptomGuide? = symptomGuides.firstOrNull { it.key == key }
+
     // Revalidate at confirmation: a draft is never itself a reservation.
     fun confirm(
         name: String,

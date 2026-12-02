@@ -637,6 +637,7 @@ fun RehabApp(
                                     page = "Nueva cita"
                                 } else start()
                             },
+                            onStartWithProfessional = { proId -> start(professional = proId, preselected = true) },
                             onOpenAuth = { mode -> openAuth(mode = mode) },
                             go = ::go,
                             hasDraft = draft.active && currentAccount != null

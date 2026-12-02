@@ -41,10 +41,12 @@ fun HomeScreen(
     professionals: List<Professional>,
     contrast: Boolean,
     onStart: () -> Unit,
+    onStartWithProfessional: (Int) -> Unit,
     onOpenAuth: (String) -> Unit,
     go: (String) -> Unit,
     hasDraft: Boolean
 ) {
+    var selectedSymptom by rememberSaveable { mutableStateOf("") }
     val greeting = if (currentAccount != null) {
         "Hola, ${currentAccount.name.substringBefore(' ')}"
     } else {
@@ -143,6 +145,52 @@ fun HomeScreen(
                 Text("${prettyDate(upcoming.date)} · ${upcoming.hour}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("${pro.name} · ${pro.specialty}\nCódigo ${upcoming.code}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedAction("Ver y gestionar cita", Icons.Outlined.CalendarMonth) { go("Mis citas") }
+            }
+        }
+        Panel {
+            Text("¿No sabes qué especialista elegir?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+            Text(
+                "Toca lo que más se parezca a tu necesidad y te sugerimos el área adecuada.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Booking.symptomGuides.forEach { guide ->
+                    val isSelected = selectedSymptom == guide.key
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedSymptom = if (isSelected) "" else guide.key },
+                        leadingIcon = if (isSelected) {
+                            { Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)) }
+                        } else null,
+                        label = { Text(guide.label) },
+                        modifier = Modifier.heightIn(min = 56.dp)
+                    )
+                }
+            }
+            val guide = Booking.guideFor(selectedSymptom)
+            val recommended = guide?.let { g -> professionals.firstOrNull { it.id == g.professionalId } }
+            if (guide != null && recommended != null) {
+                HorizontalDivider()
+                Column(
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    StatusBadge(
+                        label = "Área sugerida · ${recommended.specialty}",
+                        icon = Icons.Outlined.MedicalServices,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(recommended.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("${guide.reason}\nHorario: ${recommended.schedule}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Action("Agendar con ${recommended.name}", { onStartWithProfessional(recommended.id) }, icon = Icons.Outlined.EditCalendar)
+                    if (guide.suggestsExercises) {
+                        OutlinedAction("Ver ejercicios guiados", Icons.Outlined.PlayCircle) { go("Ejercicios") }
+                    }
+                }
             }
         }
         Text("Servicios disponibles", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })

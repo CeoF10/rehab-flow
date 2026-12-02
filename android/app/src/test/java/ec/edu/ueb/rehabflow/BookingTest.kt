@@ -95,6 +95,14 @@ class BookingTest {
         assertTrue(workdays.none { it.dayOfWeek == DayOfWeek.SATURDAY || it.dayOfWeek == DayOfWeek.SUNDAY })
     }
 
+    @Test fun symptomGuideMapsEverydayNeedsToMatchingSpecialists() {
+        assertEquals(1, Booking.guideFor("muscular")?.professionalId)
+        assertEquals(2, Booking.guideFor("articular")?.professionalId)
+        assertEquals(3, Booking.guideFor("diario")?.professionalId)
+        assertEquals(4, Booking.guideFor("neuro")?.professionalId)
+        assertNull(Booking.guideFor("desconocido"))
+    }
+
     @Test fun formattingHelpersHandleSpanishGrammarAndDuration() {
         assertEquals("1 cita", pluralize(1, "cita", "citas"))
         assertEquals("3 citas", pluralize(3, "cita", "citas"))
